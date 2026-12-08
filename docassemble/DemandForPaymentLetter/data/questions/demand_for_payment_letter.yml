@@ -4,7 +4,8 @@ include:
   - docassemble.GithubFeedbackForm:embedded_review.yml
 #  - docassemble.LawHelpMNFramework:lawhelpmn_interview_framework.yml
 #---
-#modules:
+modules:
+  - .misc
 #  - docassemble.GithubFeedbackForm.github_issue
 ---
 ### About page in Footer ###
@@ -236,6 +237,8 @@ objects:
 features:
   navigation: True
   progress bar: True
+#  javascript: review_widget.js
+#  css: review_widget.css
 ---
 sections:
   - Introduction
@@ -357,7 +360,7 @@ question: |
 subquestion: |
   If someone owes you money and has not paid you, use this interview to create a "demand letter" that says they must pay you the money they owe. 
   
-  Sending a demand letter is usually a good step to take before filing a Conciliation Court case. For more information, see the <a href="https://www.lawhelpmn.org/self-help-library/fact-sheet/conciliation-court" title="https://www.lawhelpmn.org/self-help-library/fact-sheet/conciliation-court">Conciliation Court fact sheet</a> on <a href="https://www.lawhelpmn.org/", title="https://www.lawhelpmn.org/">LawHelpMN.org</a>. 
+  Sending a demand letter is usually a good step to take before filing a Conciliation Court case. For more information, see the <a href="https://www.lawhelpmn.org/self-help-library/fact-sheet/conciliation-court" title="https://www.lawhelpmn.org/self-help-library/fact-sheet/conciliation-court">Conciliation Court fact sheet</a> on <a href="https://www.lawhelpmn.org/" title="https://www.lawhelpmn.org/">LawHelpMN.org</a>. 
   
   Most people take about 5 minutes to complete this interview.
 section: Introduction
@@ -541,12 +544,27 @@ question: |
 fields:
   - "Users.address.address": users.address.address
   - "Users.email": users.email
+#---
+#mandatory: True
+#question: |
+#  Give us your feedback
+#subquestion: |
+#  ${ only_once_review_widget() }
 ---
-mandatory: True
-question: |
-  Give us your feedback
-subquestion: |
-  ${ only_once_review_widget() }
+#this is not updating with my customization 
+code: |
+  def only_once_review_widget(
+      up_action="thumbs_up_review_event",
+      down_action="thumbs_down_review_event",
+      thumbs_display: str = "Was this helpful?",
+      review_action="review_text_event",
+      **kwargs):
+    if not did_react:
+      return review_widget(
+          up_action=up_action, down_action=down_action,
+          review_action=review_action, **kwargs)
+    else:
+      return ""
 ---
 id: preview demand_for_payment_letter
 question: |
@@ -682,6 +700,8 @@ subquestion: |
   
 
   ${ al_user_bundle.send_button_html(show_editable_checkbox=True) }
+
+  ${ only_once_review_widget() }
 
 progress: 100
 ---
